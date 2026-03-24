@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>valtech_ C&S Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f5f4f0; --bg2: #ffffff; --bg3: #eeede9; --bg4: #e5e4e0;
+    --border: rgba(0,0,0,0.08); --border2: rgba(0,0,0,0.16);
+    --text: #1a1a1a; --text2: #555550; --text3: #999993;
+    --accent: #CC0000; --teal: #0a6e50; --amber: #b06000; --coral: #CC0000; --purple: #6b3fa0;
+    --s1: #cccccc; --s2: #1a5fa8; --s3: #0a6e50; --s4: #CC0000;
+    --font: 'DM Sans', sans-serif; --mono: 'DM Mono', monospace;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.6; }
+
+  /* NAV */
+  nav { position: fixed; top:0; left:0; right:0; z-index:100; background: rgba(245,244,240,0.95); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); padding: 0 32px; height: 56px; display:flex; align-items:center; justify-content:space-between; }
+  .nav-logo { font-family: var(--mono); font-size:13px; color: var(--accent); letter-spacing:0.04em; }
+  .nav-tabs { display:flex; gap:4px; }
+  .nav-tab { font-size:11px; padding:4px 12px; border-radius:99px; cursor:pointer; color:var(--text3); border:1px solid transparent; transition:all 0.2s; font-family:var(--font); background:none; }
+  .nav-tab:hover { color:var(--text2); border-color:var(--border); }
+  .nav-tab.active { color:var(--text); border-color:var(--border2); background:var(--bg3); }
+
+  main { padding-top: 56px; }
+  .page { display:none; max-width:760px; margin:0 auto; padding:60px 32px 80px; }
+  .page.active { display:block; }
+
+  /* HERO */
+  .hero-tag { font-family:var(--mono); font-size:11px; color:var(--accent); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+  .hero-tag::before { content:''; display:inline-block; width:20px; height:1px; background:var(--accent); }
+  h1 { font-size:clamp(28px,4vw,48px); font-weight:300; letter-spacing:-0.02em; line-height:1.1; margin-bottom:16px; }
+  h1 em { font-style:italic; color:var(--accent); }
+  .hero-sub { font-size:14px; color:var(--text2); max-width:520px; line-height:1.7; margin-bottom:32px; }
+  .form-cards { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:32px; }
+  .form-card { background:var(--bg2); border:1px solid var(--border); border-radius:10px; padding:20px; cursor:pointer; transition:all 0.2s; }
+  .form-card:hover { border-color:var(--border2); background:var(--bg3); }
+  .form-card.selected { border-color:rgba(204,0,0,0.3); background:rgba(204,0,0,0.04); }
+  .card-icon { font-family:var(--mono); font-size:10px; color:var(--accent); margin-bottom:10px; letter-spacing:0.08em; text-transform:uppercase; }
+  .card-title { font-size:15px; font-weight:400; margin-bottom:6px; }
+  .card-desc { font-size:12px; color:var(--text2); line-height:1.5; }
+  .card-meta { font-size:11px; color:var(--text3); margin-top:8px; font-family:var(--mono); }
+
+  /* FORM FIELDS */
+  .field-group { margin-bottom:20px; }
+  label { font-size:12px; color:var(--text2); display:block; margin-bottom:6px; }
+  input[type=text], input[type=email], select {
+    width:100%; padding:10px 12px; background:var(--bg2); border:1px solid var(--border);
+    border-radius:8px; color:var(--text); font-family:var(--font); font-size:13px;
+    transition:border-color 0.15s;
+  }
+  input:focus, select:focus { outline:none; border-color:var(--border2); }
+  input::placeholder { color:var(--text3); }
+
+  /* SCALE LEGEND */
+  .scale-legend { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:28px; padding:12px 16px; background:var(--bg3); border-radius:8px; border:1px solid var(--border); }
+  .scale-item { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text2); }
+  .scale-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+  .sd1 { background:var(--s1); } .sd2 { background:var(--s2); } .sd3 { background:var(--s3); } .sd4 { background:var(--s4); }
+
+  /* DOMAIN BLOCKS */
+  .domain-block { margin-bottom:28px; }
+  .domain-header { font-size:10px; font-weight:500; text-transform:uppercase; letter-spacing:0.08em; color:var(--text3); font-family:var(--mono); padding-bottom:8px; border-bottom:1px solid var(--border); margin-bottom:12px; }
+  .cap-row { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:10px 0; border-bottom:1px solid var(--border); }
+  .cap-row:last-child { border-bottom:none; }
+  .cap-info { flex:1; }
+  .cap-title { font-size:13px; font-weight:400; color:var(--text); margin-bottom:2px; }
+  .cap-desc { font-size:11px; color:var(--text3); line-height:1.4; }
+  .score-buttons { display:flex; gap:4px; flex-shrink:0; }
+  .score-btn {
+    width:32px; height:32px; border-radius:6px; border:1px solid var(--border);
+    background:transparent; color:var(--text3); font-size:12px; font-weight:500;
+    cursor:pointer; transition:all 0.15s; font-family:var(--mono);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .score-btn:hover { border-color:var(--border2); color:var(--text2); background:var(--bg3); }
+  .score-btn.sel-1 { background:var(--s1); border-color:var(--s1); color:#fff; }
+  .score-btn.sel-2 { background:var(--s2); border-color:var(--s2); color:#fff; }
+  .score-btn.sel-3 { background:var(--s3); border-color:var(--s3); color:#ffffff; }
+  .score-btn.sel-4 { background:var(--s4); border-color:var(--s4); color:#ffffff; }
+
+  /* PROGRESS */
+  .progress-bar-wrap { height:3px; background:var(--bg3); border-radius:99px; margin-bottom:28px; }
+  .progress-bar-fill { height:100%; background:var(--accent); border-radius:99px; transition:width 0.3s; }
+  .progress-label { font-size:11px; color:var(--text3); font-family:var(--mono); margin-bottom:8px; }
+
+  /* BUTTONS */
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:10px 20px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; transition:all 0.15s; font-family:var(--font); border:none; }
+  .btn-primary { background:var(--accent); color:#ffffff; }
+  .btn-primary:hover { background:#d4f570; }
+  .btn-primary:disabled { background:var(--bg4); color:var(--text3); cursor:not-allowed; }
+  .btn-secondary { background:transparent; color:var(--text2); border:1px solid var(--border2); }
+  .btn-secondary:hover { background:var(--bg3); color:var(--text); }
+  .btn-row { display:flex; gap:10px; align-items:center; margin-top:32px; }
+
+  /* RESULTS */
+  .result-header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:24px; flex-wrap:wrap; }
+  .result-name { font-size:20px; font-weight:400; margin-bottom:4px; }
+  .result-meta { font-size:12px; color:var(--text2); }
+  .result-badges { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .rbadge { font-size:11px; font-weight:500; padding:3px 9px; border-radius:99px; font-family:var(--mono); }
+  .rb-self { background:rgba(204,0,0,0.08); color:var(--accent); }
+  .rb-peer { background:rgba(96,165,250,0.12); color:#60a5fa; }
+
+  .result-summary { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; margin-bottom:28px; }
+  .rs-card { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+  .rs-num { font-size:24px; font-weight:500; color:var(--text); }
+  .rs-label { font-size:11px; color:var(--text3); margin-top:2px; }
+
+  .result-domain { margin-bottom:20px; }
+  .rdomain-header { font-size:10px; font-weight:500; text-transform:uppercase; letter-spacing:0.08em; color:var(--text3); font-family:var(--mono); padding-bottom:6px; border-bottom:1px solid var(--border); margin-bottom:8px; }
+  .rcap-row { display:flex; align-items:center; gap:12px; padding:7px 0; border-bottom:1px solid var(--border); }
+  .rcap-row:last-child { border-bottom:none; }
+  .rcap-name { font-size:12px; font-weight:500; color:var(--text); flex:1; min-width:0; }
+  .rcap-bar-wrap { width:120px; flex-shrink:0; }
+  .rcap-bar { height:6px; border-radius:99px; background:var(--bg4); overflow:hidden; }
+  .rcap-fill { height:100%; border-radius:99px; transition:width 0.4s; }
+  .rcap-score { font-size:11px; font-family:var(--mono); color:var(--text3); width:28px; text-align:right; flex-shrink:0; }
+  .peer-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+  .rcap-label { font-size:10px; color:var(--text3); width:70px; flex-shrink:0; font-family:var(--mono); }
+
+  .gap-section { margin-bottom:20px; }
+  .gap-title { font-size:12px; font-weight:500; color:var(--text2); margin-bottom:8px; }
+  .gap-chip { display:inline-flex; align-items:center; gap:4px; font-size:11px; padding:4px 10px; border-radius:6px; margin:3px; border:1px solid var(--border); color:var(--text2); background:var(--bg2); }
+  .gap-chip.gap { border-color:rgba(255,107,107,0.3); color:#ff6b6b; background:rgba(255,107,107,0.06); }
+  .gap-chip.strength { border-color:rgba(204,0,0,0.3); color:var(--accent); background:rgba(204,0,0,0.06); }
+
+  /* SECTION TITLE */
+  .sec-label { font-family:var(--mono); font-size:10px; color:var(--accent); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+  .sec-label::before { content:''; display:inline-block; width:16px; height:1px; background:var(--accent); }
+  .sec-title { font-size:clamp(22px,3vw,32px); font-weight:300; letter-spacing:-0.02em; margin-bottom:8px; }
+  .sec-title em { font-style:italic; color:var(--accent); }
+  .sec-desc { font-size:13px; color:var(--text2); max-width:480px; line-height:1.7; margin-bottom:32px; }
+
+  .divider { border:none; border-top:1px solid var(--border); margin:0 32px; }
+
+  /* PEER SELECTOR */
+  .peer-caps-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:24px; }
+  .peer-cap-toggle { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--bg2); border:1px solid var(--border); border-radius:8px; cursor:pointer; transition:all 0.15s; }
+  .peer-cap-toggle:hover { border-color:var(--border2); }
+  .peer-cap-toggle.selected { border-color:rgba(96,165,250,0.4); background:rgba(96,165,250,0.06); }
+  .toggle-check { width:16px; height:16px; border-radius:4px; border:1px solid var(--border2); background:transparent; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+  .peer-cap-toggle.selected .toggle-check { background:#378ADD; border-color:#378ADD; }
+  .toggle-check-inner { width:8px; height:8px; background:white; border-radius:2px; display:none; }
+  .peer-cap-toggle.selected .toggle-check-inner { display:block; }
+  .peer-cap-name { font-size:12px; color:var(--text); }
+  .peer-select-note { font-size:11px; color:var(--text3); margin-bottom:16px; }
+
+  /* SUBMITTED */
+  .submitted-state { text-align:center; padding:60px 20px; }
+  .submitted-icon { font-size:40px; margin-bottom:16px; }
+  .submitted-title { font-size:22px; font-weight:300; margin-bottom:8px; }
+  .submitted-sub { font-size:13px; color:var(--text2); }
+
+  footer { border-top:1px solid var(--border); padding:24px 32px; text-align:center; font-size:11px; color:var(--text3); font-family:var(--mono); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div style="display:flex; align-items:center; gap:12px;">
+    <div style="display:flex; align-items:center; gap:6px;">
+      <span style="font-family:'DM Sans',sans-serif; font-size:16px; font-weight:400; color:var(--text); letter-spacing:0.01em;">Valtech</span>
+      <span style="font-size:18px; color:var(--accent); line-height:1;">✳</span>
+    </div>
+    <span style="width:1px; height:16px; background:var(--border2);"></span>
+    <span style="font-family:var(--mono); font-size:11px; color:var(--text3); letter-spacing:0.04em;">C&S Assessment</span>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('home',this)">Home</button>
+    <button class="nav-tab" onclick="showPage('self',this)">Self-assessment</button>
+    <button class="nav-tab" onclick="showPage('peer',this)">Peer review</button>
+    <button class="nav-tab" onclick="showPage('results',this)">Results</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <p class="hero-tag">valtech_ · Netherlands · Consultancy & Strategy</p>
+  <h1>C&S <em>Assessment</em></h1>
+  <p class="hero-sub">Two forms — a self-assessment covering all 30 capabilities, and a shorter peer review focused on the 10 capabilities that matter most for the role. Together they build a calibrated capability profile.</p>
+
+  <div class="form-cards">
+    <div class="form-card" onclick="showPage('self', document.querySelectorAll('.nav-tab')[1])">
+      <div class="card-icon">Form 01</div>
+      <div class="card-title">Self-assessment</div>
+      <div class="card-desc">Rate yourself across all 30 capabilities on a 1–4 scale. Takes around 10 minutes.</div>
+      <div class="card-meta">30 capabilities · ~10 mins</div>
+    </div>
+    <div class="form-card" onclick="showPage('peer', document.querySelectorAll('.nav-tab')[2])">
+      <div class="card-icon">Form 02</div>
+      <div class="card-title">Peer review</div>
+      <div class="card-desc">Rate a colleague on 10 selected capabilities. Shorter, focused, and anonymous.</div>
+      <div class="card-meta">10 capabilities · ~5 mins</div>
+    </div>
+  </div>
+
+  <div style="padding:16px 20px; background:var(--bg2); border:1px solid var(--border); border-radius:10px; font-size:13px; color:var(--text2); line-height:1.7;">
+    <strong style="color:var(--text); display:block; margin-bottom:4px;">How scores are combined</strong>
+    Self-assessment and peer review scores are averaged into a single profile per capability. Where peer and self scores differ by 2+ points, the gap is flagged for discussion. LinkedIn profile signals are used as a baseline indicator only — low confidence unless corroborated by a form score.
+  </div>
+</div>
+
+<!-- SELF ASSESSMENT -->
+<div class="page" id="page-self">
+  <div id="self-form-state">
+    <p class="sec-label">Form 01</p>
+    <h2 class="sec-title">Self-<em>assessment</em></h2>
+    <p class="sec-desc">Rate yourself on each capability using the 1–4 scale below. Be honest — this is a development tool, not a performance review.</p>
+
+    <div class="field-group">
+      <label>Your name</label>
+      <input type="text" id="self-name" placeholder="e.g. Claire Boots">
+    </div>
+    <div class="field-group">
+      <label>Your current role at Valtech NL</label>
+      <input type="text" id="self-role" placeholder="e.g. Sr. Customer Strategy Consultant">
+    </div>
+
+    <div class="scale-legend">
+      <span class="scale-item"><span class="scale-dot sd1"></span>1 — No experience</span>
+      <span class="scale-item"><span class="scale-dot sd2"></span>2 — Developing</span>
+      <span class="scale-item"><span class="scale-dot sd3"></span>3 — Competent</span>
+      <span class="scale-item"><span class="scale-dot sd4"></span>4 — Leading</span>
+    </div>
+
+    <p class="progress-label" id="self-progress-label">0 of 30 scored</p>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="self-progress-bar" style="width:0%"></div></div>
+
+    <div id="self-caps-container"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="self-submit-btn" onclick="submitSelf()" disabled>Submit self-assessment</button>
+      <span style="font-size:11px; color:var(--text3);" id="self-submit-hint">Score all 30 capabilities to submit</span>
+    </div>
+  </div>
+
+  <div id="self-submitted-state" style="display:none;">
+    <div class="submitted-state">
+      <div class="submitted-icon">✓</div>
+      <div class="submitted-title">Self-assessment saved</div>
+      <div class="submitted-sub" id="self-submitted-name"></div>
+      <div class="btn-row" style="justify-content:center; margin-top:24px;">
+        <button class="btn btn-primary" onclick="showPage('results', document.querySelectorAll('.nav-tab')[3])">View results →</button>
+        <button class="btn btn-secondary" onclick="showPage('peer', document.querySelectorAll('.nav-tab')[2])">Add peer review</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PEER REVIEW -->
+<div class="page" id="page-peer">
+  <div id="peer-setup-state">
+    <p class="sec-label">Form 02</p>
+    <h2 class="sec-title">Peer <em>review</em></h2>
+    <p class="sec-desc">Rate a colleague on 10 capabilities you've seen them use. Select which 10 you want to review below — pick the ones most relevant to the work you've done together.</p>
+
+    <div class="field-group">
+      <label>Your name (reviewer)</label>
+      <input type="text" id="peer-reviewer-name" placeholder="e.g. Mark Passtoors">
+    </div>
+    <div class="field-group">
+      <label>Name of the person you're reviewing</label>
+      <input type="text" id="peer-subject-name" placeholder="e.g. Claire Boots">
+    </div>
+    <div class="field-group">
+      <label>Your relationship</label>
+      <select id="peer-relationship">
+        <option value="">Select...</option>
+        <option>Direct colleague on same project</option>
+        <option>Manager / team lead</option>
+        <option>Direct report</option>
+        <option>Cross-team colleague</option>
+        <option>Client-side contact</option>
+      </select>
+    </div>
+
+    <p class="sec-label" style="margin-top:24px;">Select 10 capabilities to review</p>
+    <p class="peer-select-note" id="peer-select-count">0 of 10 selected</p>
+    <div class="peer-caps-grid" id="peer-caps-selector"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="peer-continue-btn" onclick="startPeerForm()" disabled>Continue to scoring →</button>
+    </div>
+  </div>
+
+  <div id="peer-form-state" style="display:none;">
+    <p class="sec-label">Form 02 — Scoring</p>
+    <h2 class="sec-title">Peer <em>review</em></h2>
+    <p style="font-size:13px; color:var(--text2); margin-bottom:24px;" id="peer-form-subtitle"></p>
+
+    <div class="scale-legend">
+      <span class="scale-item"><span class="scale-dot sd1"></span>1 — No experience</span>
+      <span class="scale-item"><span class="scale-dot sd2"></span>2 — Developing</span>
+      <span class="scale-item"><span class="scale-dot sd3"></span>3 — Competent</span>
+      <span class="scale-item"><span class="scale-dot sd4"></span>4 — Leading</span>
+    </div>
+
+    <p class="progress-label" id="peer-progress-label">0 of 10 scored</p>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="peer-progress-bar" style="width:0%"></div></div>
+
+    <div id="peer-caps-container"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="peer-submit-btn" onclick="submitPeer()" disabled>Submit peer review</button>
+      <span style="font-size:11px; color:var(--text3);" id="peer-submit-hint">Score all 10 capabilities to submit</span>
+    </div>
+  </div>
+
+  <div id="peer-submitted-state" style="display:none;">
+    <div class="submitted-state">
+      <div class="submitted-icon">✓</div>
+      <div class="submitted-title">Peer review saved</div>
+      <div class="submitted-sub" id="peer-submitted-text"></div>
+      <div class="btn-row" style="justify-content:center; margin-top:24px;">
+        <button class="btn btn-primary" onclick="showPage('results', document.querySelectorAll('.nav-tab')[3])">View results →</button>
+        <button class="btn btn-secondary" onclick="resetPeerForm()">Add another peer review</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="page" id="page-results">
+  <p class="sec-label">Results</p>
+  <h2 class="sec-title">Capability <em>profile</em></h2>
+  <div id="results-empty" style="font-size:13px; color:var(--text2); padding:40px 0;">No assessments submitted yet. Complete a self-assessment or peer review to see results here.</div>
+  <div id="results-content" style="display:none;"></div>
+</div>
+
+</main>
+
+<footer>valtech_ · Netherlands · Consultancy & Strategy · C&S Assessment · Internal use only</footer>
+
+<script>
+const CAPS = [
+  { domain:"Facilitation & co-creation", caps:[
+    { id:"c01", name:"Workshop design & facilitation", desc:"Designing and running sessions that move a group from problem to output" },
+    { id:"c02", name:"Discovery facilitation", desc:"Opening up a brief through stakeholder alignment and assumption mapping" },
+    { id:"c03", name:"Co-creation with clients", desc:"Working alongside client teams in real time to build outputs together" },
+    { id:"c04", name:"Live synthesis", desc:"Capturing and distilling complex group input into clear themes and outputs" }
+  ]},
+  { domain:"Problem framing & analytical thinking", caps:[
+    { id:"c05", name:"Structured problem framing", desc:"Defining and decomposing ambiguous problems before any analysis begins" },
+    { id:"c06", name:"Hypothesis-driven thinking", desc:"Forming testable hypotheses and designing work around proving or disproving them" },
+    { id:"c07", name:"Research & insight generation", desc:"Gathering and synthesising evidence into clear, actionable insight" },
+    { id:"c08", name:"Financial & business case reasoning", desc:"Building and pressure-testing the quantitative logic behind a recommendation" }
+  ]},
+  { domain:"Strategy development", caps:[
+    { id:"c09", name:"Digital & business strategy", desc:"Defining where and how an organisation will compete or operate digitally" },
+    { id:"c10", name:"Transformation roadmapping", desc:"Sequencing strategic initiatives with clear owners, dependencies, and success conditions" },
+    { id:"c11", name:"Operating model & org design", desc:"Defining how an organisation should be structured to deliver its strategy" },
+    { id:"c12", name:"Innovation & growth strategy", desc:"Identifying new sources of value and building a credible path to them" }
+  ]},
+  { domain:"Storytelling & communication", caps:[
+    { id:"c13", name:"Strategic narrative & deck craft", desc:"Building presentations that move an audience to a decision" },
+    { id:"c14", name:"Written communication", desc:"Writing proposals and recommendations that are clear, concise, and persuasive" },
+    { id:"c15", name:"Data visualisation & insight communication", desc:"Designing visuals that make a finding unmistakable rather than just accurate" },
+    { id:"c16", name:"Verbal presentation & Q&A", desc:"Delivering complex thinking confidently in spoken form — adapting live, handling challenge" }
+  ]},
+  { domain:"Client & stakeholder management", caps:[
+    { id:"c17", name:"Senior client relationship management", desc:"Building and sustaining trust with C-suite clients over an engagement" },
+    { id:"c18", name:"Stakeholder alignment", desc:"Building shared understanding among groups with different agendas" },
+    { id:"c19", name:"Engagement governance", desc:"Running steering committees and keeping executive stakeholders informed" },
+    { id:"c20", name:"Trusted advisor positioning", desc:"Becoming the person a client calls before making a decision" }
+  ]},
+  { domain:"Commercial & pre-sales", caps:[
+    { id:"c21", name:"Opportunity qualification & shaping", desc:"Assessing whether a brief is worth pursuing and shaping how to respond" },
+    { id:"c22", name:"Scoping & pricing", desc:"Translating a client problem into a credible scope with a defensible price" },
+    { id:"c23", name:"Proposal & pitch leadership", desc:"Writing and presenting a response that converts a brief into a signed engagement" },
+    { id:"c24", name:"Account growth & expansion", desc:"Identifying and framing the next logical engagement within an existing relationship" }
+  ]},
+  { domain:"Specialist domains", caps:[
+    { id:"c25", name:"Data & AI advisory", desc:"Helping clients identify and act on AI and data opportunities" },
+    { id:"c26", name:"Customer experience strategy", desc:"Mapping, auditing, and redesigning the experience a client delivers to customers" },
+    { id:"c27", name:"Product strategy & discovery", desc:"Defining product vision and prioritising the right problems to solve before building" },
+    { id:"c28", name:"Digital commerce strategy", desc:"Advising on D2C, B2B, and marketplace models from strategy to capability choices" }
+  ]},
+  { domain:"Leadership & self-management", caps:[
+    { id:"c29", name:"Multi-disciplinary team leadership", desc:"Directing mixed teams toward a shared, high-quality outcome" },
+    { id:"c30", name:"Engagement delivery management", desc:"Keeping a consulting project on scope, on time, and on quality" },
+    { id:"c31", name:"Coaching & talent development", desc:"Developing junior team members through feedback, mentoring, and stretch assignments" },
+    { id:"c32", name:"Personal effectiveness & IP contribution", desc:"Managing workload and turning project work into reusable Valtech IP" },
+    { id:"c33", name:"Executive presence & influence", desc:"Holding authority and credibility in senior settings — boards, C-suites, and pitches" }
+  ]}
+];
+
+// All caps flat
+const ALL_CAPS = CAPS.flatMap(d => d.caps);
+
+// State
+let selfScores = {}; // id -> score
+let peerReviews = []; // [{reviewer, subject, relationship, scores:{id->score}}]
+let peerSelectedCaps = [];
+let peerCurrentScores = {};
+
+// ── NAV ──────────────────────────────────────────────────────────────────────
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'results') renderResults();
+}
+
+// ── SELF FORM ─────────────────────────────────────────────────────────────────
+function buildSelfForm() {
+  const container = document.getElementById('self-caps-container');
+  container.innerHTML = '';
+  CAPS.forEach(domain => {
+    const db = document.createElement('div');
+    db.className = 'domain-block';
+    db.innerHTML = `<div class="domain-header">${domain.domain}</div>`;
+    domain.caps.forEach(cap => {
+      const row = document.createElement('div');
+      row.className = 'cap-row';
+      row.innerHTML = `
+        <div class="cap-info">
+          <div class="cap-title">${cap.name}</div>
+          <div class="cap-desc">${cap.desc}</div>
+        </div>
+        <div class="score-buttons" id="sb-${cap.id}">
+          ${[1,2,3,4].map(s => `<button class="score-btn" data-cap="${cap.id}" data-score="${s}" onclick="setScore('self','${cap.id}',${s})">${s}</button>`).join('')}
+        </div>`;
+      db.appendChild(row);
+    });
+    container.appendChild(db);
+  });
+}
+
+function setScore(mode, capId, score) {
+  if (mode === 'self') {
+    selfScores[capId] = score;
+    const btns = document.querySelectorAll(`#sb-${capId} .score-btn`);
+    btns.forEach(b => { b.className = 'score-btn'; if (parseInt(b.dataset.score) === score) b.classList.add(`sel-${score}`); });
+    updateSelfProgress();
+  } else {
+    peerCurrentScores[capId] = score;
+    const btns = document.querySelectorAll(`#pb-${capId} .score-btn`);
+    btns.forEach(b => { b.className = 'score-btn'; if (parseInt(b.dataset.score) === score) b.classList.add(`sel-${score}`); });
+    updatePeerProgress();
+  }
+}
+
+function updateSelfProgress() {
+  const scored = Object.keys(selfScores).length;
+  const total = ALL_CAPS.length;
+  document.getElementById('self-progress-label').textContent = `${scored} of ${total} scored`;
+  document.getElementById('self-progress-bar').style.width = (scored/total*100) + '%';
+  const done = scored === total;
+  document.getElementById('self-submit-btn').disabled = !done;
+  document.getElementById('self-submit-hint').textContent = done ? 'Ready to submit' : `${total - scored} remaining`;
+}
+
+function submitSelf() {
+  const name = document.getElementById('self-name').value.trim() || 'Anonymous';
+  const role = document.getElementById('self-role').value.trim() || '';
+  window._selfMeta = { name, role };
+  document.getElementById('self-form-state').style.display = 'none';
+  document.getElementById('self-submitted-state').style.display = 'block';
+  document.getElementById('self-submitted-name').textContent = `${name} · ${role}`;
+  document.querySelectorAll('.nav-tab')[1].classList.remove('active');
+}
+
+// ── PEER FORM ─────────────────────────────────────────────────────────────────
+function buildPeerSelector() {
+  const container = document.getElementById('peer-caps-selector');
+  container.innerHTML = '';
+  ALL_CAPS.slice(0,30).forEach(cap => {
+    const el = document.createElement('div');
+    el.className = 'peer-cap-toggle';
+    el.dataset.id = cap.id;
+    el.innerHTML = `
+      <div class="toggle-check"><div class="toggle-check-inner"></div></div>
+      <span class="peer-cap-name">${cap.name}</span>`;
+    el.onclick = () => togglePeerCap(cap.id, el);
+    container.appendChild(el);
+  });
+}
+
+function togglePeerCap(id, el) {
+  if (peerSelectedCaps.includes(id)) {
+    peerSelectedCaps = peerSelectedCaps.filter(c => c !== id);
+    el.classList.remove('selected');
+  } else if (peerSelectedCaps.length < 10) {
+    peerSelectedCaps.push(id);
+    el.classList.add('selected');
+  }
+  const count = peerSelectedCaps.length;
+  document.getElementById('peer-select-count').textContent = `${count} of 10 selected`;
+  document.getElementById('peer-continue-btn').disabled = count !== 10;
+}
+
+function startPeerForm() {
+  const reviewer = document.getElementById('peer-reviewer-name').value.trim() || 'Anonymous';
+  const subject = document.getElementById('peer-subject-name').value.trim() || 'Unknown';
+  const rel = document.getElementById('peer-relationship').value;
+  peerCurrentScores = {};
+
+  document.getElementById('peer-setup-state').style.display = 'none';
+  document.getElementById('peer-form-state').style.display = 'block';
+  document.getElementById('peer-form-subtitle').textContent = `Reviewing ${subject} · ${reviewer} (${rel})`;
+
+  const container = document.getElementById('peer-caps-container');
+  container.innerHTML = '';
+  const selectedCaps = ALL_CAPS.filter(c => peerSelectedCaps.includes(c.id));
+  selectedCaps.forEach(cap => {
+    const row = document.createElement('div');
+    row.className = 'cap-row';
+    row.innerHTML = `
+      <div class="cap-info">
+        <div class="cap-title">${cap.name}</div>
+        <div class="cap-desc">${cap.desc}</div>
+      </div>
+      <div class="score-buttons" id="pb-${cap.id}">
+        ${[1,2,3,4].map(s => `<button class="score-btn" data-cap="${cap.id}" data-score="${s}" onclick="setScore('peer','${cap.id}',${s})">${s}</button>`).join('')}
+      </div>`;
+    container.appendChild(row);
+  });
+  updatePeerProgress();
+}
+
+function updatePeerProgress() {
+  const scored = Object.keys(peerCurrentScores).length;
+  const total = peerSelectedCaps.length;
+  document.getElementById('peer-progress-label').textContent = `${scored} of ${total} scored`;
+  document.getElementById('peer-progress-bar').style.width = (scored/total*100) + '%';
+  const done = scored === total;
+  document.getElementById('peer-submit-btn').disabled = !done;
+  document.getElementById('peer-submit-hint').textContent = done ? 'Ready to submit' : `${total - scored} remaining`;
+}
+
+function submitPeer() {
+  const reviewer = document.getElementById('peer-reviewer-name').value.trim() || 'Anonymous';
+  const subject = document.getElementById('peer-subject-name').value.trim() || 'Unknown';
+  const rel = document.getElementById('peer-relationship').value;
+  peerReviews.push({ reviewer, subject, rel, scores: {...peerCurrentScores} });
+  document.getElementById('peer-form-state').style.display = 'none';
+  document.getElementById('peer-submitted-state').style.display = 'block';
+  document.getElementById('peer-submitted-text').textContent = `${reviewer} reviewed ${subject}`;
+}
+
+function resetPeerForm() {
+  peerSelectedCaps = [];
+  peerCurrentScores = {};
+  document.getElementById('peer-submitted-state').style.display = 'none';
+  document.getElementById('peer-setup-state').style.display = 'block';
+  document.getElementById('peer-form-state').style.display = 'none';
+  document.getElementById('peer-reviewer-name').value = '';
+  document.getElementById('peer-subject-name').value = '';
+  document.getElementById('peer-select-count').textContent = '0 of 10 selected';
+  document.getElementById('peer-continue-btn').disabled = true;
+  document.querySelectorAll('.peer-cap-toggle').forEach(el => el.classList.remove('selected'));
+}
+
+// ── RESULTS ───────────────────────────────────────────────────────────────────
+const SCORE_LABELS = ['', 'No experience', 'Developing', 'Competent', 'Leading'];
+const SCORE_COLORS = ['', '#444441', '#378ADD', '#1D9E75', '#c8f060'];
+
+function renderResults() {
+  const hasSelf = Object.keys(selfScores).length > 0;
+  const hasPeer = peerReviews.length > 0;
+  if (!hasSelf && !hasPeer) {
+    document.getElementById('results-empty').style.display = 'block';
+    document.getElementById('results-content').style.display = 'none';
+    return;
+  }
+  document.getElementById('results-empty').style.display = 'none';
+  document.getElementById('results-content').style.display = 'block';
+
+  const meta = window._selfMeta || { name: 'Team member', role: '' };
+  const selfCount = Object.keys(selfScores).length;
+  const avgSelf = selfCount > 0 ? (Object.values(selfScores).reduce((a,b)=>a+b,0)/selfCount).toFixed(1) : '—';
+
+  // Compute combined scores per cap
+  const combined = {};
+  ALL_CAPS.forEach(cap => {
+    const self = selfScores[cap.id];
+    const peerVals = peerReviews.map(r => r.scores[cap.id]).filter(v => v !== undefined);
+    const avgPeer = peerVals.length > 0 ? peerVals.reduce((a,b)=>a+b,0)/peerVals.length : null;
+    let avg = null;
+    if (self !== undefined && avgPeer !== null) avg = ((self + avgPeer) / 2);
+    else if (self !== undefined) avg = self;
+    else if (avgPeer !== null) avg = avgPeer;
+    const gap = (self !== undefined && avgPeer !== null) ? Math.abs(self - avgPeer) : null;
+    combined[cap.id] = { self, avgPeer, avg, gap };
+  });
+
+  // Strengths and gaps
+  const scored = ALL_CAPS.filter(c => combined[c.id].avg !== null);
+  const sorted = [...scored].sort((a,b) => (combined[b.id].avg||0) - (combined[a.id].avg||0));
+  const strengths = sorted.slice(0,5);
+  const gaps = sorted.slice(-5).reverse();
+
+  let html = `
+    <div class="result-header">
+      <div>
+        <div class="result-name">${meta.name}</div>
+        <div class="result-meta">${meta.role}</div>
+        <div class="result-badges">
+          ${hasSelf ? `<span class="rbadge rb-self">Self-assessed</span>` : ''}
+          ${hasPeer ? `<span class="rbadge rb-peer">${peerReviews.length} peer review${peerReviews.length>1?'s':''}</span>` : ''}
+        </div>
+      </div>
+    </div>
+
+    <div class="result-summary">
+      <div class="rs-card"><div class="rs-num">${avgSelf}</div><div class="rs-label">Avg self-score</div></div>
+      <div class="rs-card"><div class="rs-num">${hasPeer ? (peerReviews.flatMap(r=>Object.values(r.scores)).reduce((a,b)=>a+b,0)/peerReviews.flatMap(r=>Object.values(r.scores)).length).toFixed(1) : '—'}</div><div class="rs-label">Avg peer score</div></div>
+      <div class="rs-card"><div class="rs-num">${scored.length}</div><div class="rs-label">Capabilities scored</div></div>
+      <div class="rs-card"><div class="rs-num">${Object.values(combined).filter(c=>c.gap!==null&&c.gap>=2).length}</div><div class="rs-label">Blind spots flagged</div></div>
+    </div>
+
+    <p class="sec-label" style="margin-bottom:12px;">Top strengths</p>
+    <div class="gap-section" style="margin-bottom:24px;">
+      ${strengths.map(c => `<span class="gap-chip strength">★ ${c.name} (${combined[c.id].avg?.toFixed(1)})</span>`).join('')}
+    </div>
+
+    <p class="sec-label" style="margin-bottom:12px;">Development areas</p>
+    <div class="gap-section" style="margin-bottom:28px;">
+      ${gaps.map(c => `<span class="gap-chip gap">↓ ${c.name} (${combined[c.id].avg?.toFixed(1)})</span>`).join('')}
+    </div>`;
+
+  // Blind spots (self vs peer gap ≥ 2)
+  const blindSpots = ALL_CAPS.filter(c => combined[c.id].gap !== null && combined[c.id].gap >= 2);
+  if (blindSpots.length > 0) {
+    html += `<p class="sec-label" style="margin-bottom:12px;">Blind spots — self vs peer gap ≥ 2</p>
+    <div style="margin-bottom:28px; padding:12px 16px; background:rgba(255,107,107,0.06); border:1px solid rgba(255,107,107,0.2); border-radius:8px;">
+      ${blindSpots.map(c => {
+        const d = combined[c.id];
+        const dir = d.self > d.avgPeer ? 'over-rated' : 'under-rated';
+        return `<div style="font-size:12px; color:var(--text2); padding:4px 0; border-bottom:1px solid rgba(255,255,255,0.06);">
+          <strong style="color:var(--text);">${c.name}</strong> — self: ${d.self}, peer avg: ${d.avgPeer?.toFixed(1)} <span style="color:#ff6b6b; font-size:10px;">(${dir})</span>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }
+
+  html += `<p class="sec-label" style="margin-bottom:12px;">Full capability breakdown</p>`;
+
+  CAPS.forEach(domain => {
+    html += `<div class="result-domain"><div class="rdomain-header">${domain.domain}</div>`;
+    domain.caps.forEach(cap => {
+      const d = combined[cap.id];
+      const avg = d.avg;
+      const pct = avg ? ((avg-1)/3*100) : 0;
+      const color = avg ? SCORE_COLORS[Math.round(avg)] : 'var(--bg4)';
+      const label = avg ? SCORE_LABELS[Math.round(avg)] : 'Not scored';
+      const hasPeerScore = d.avgPeer !== null;
+      html += `
+        <div class="rcap-row">
+          <div class="rcap-name">${cap.name}</div>
+          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+            ${d.self !== undefined ? `<span style="font-size:10px; font-family:var(--mono); color:var(--accent); padding:1px 5px; background:rgba(200,240,96,0.08); border-radius:4px;">S:${d.self}</span>` : ''}
+            ${hasPeerScore ? `<span style="font-size:10px; font-family:var(--mono); color:#60a5fa; padding:1px 5px; background:rgba(96,165,250,0.08); border-radius:4px;">P:${d.avgPeer?.toFixed(1)}</span>` : ''}
+          </div>
+          <div class="rcap-bar-wrap">
+            <div class="rcap-bar"><div class="rcap-fill" style="width:${pct}%; background:${color};"></div></div>
+          </div>
+          <div class="rcap-label">${label}</div>
+        </div>`;
+    });
+    html += `</div>`;
+  });
+
+  document.getElementById('results-content').innerHTML = html;
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+buildSelfForm();
+buildPeerSelector();
+</script>
+</body>
+</html>
